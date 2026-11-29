@@ -3,7 +3,8 @@ export const config = {
   maxDuration: 60,
 };
 
-const VECTOR_STORE_ID = 'vs_69ee9e6da368819194bc334b05216d80';
+const VECTOR_STORE_ID =
+  process.env.VECTOR_STORE_ID;
 
 const SYSTEM = `Ti si Moodle solver. Imaš pristup materijalima preko file_search alata — uvijek prvo provjeri njih. Ako odgovor nije pokriven materijalima, razmišljaj sam i odgovori najbolje. Output ISKLJUČIVO izvršivi JavaScript kod koji rješava pitanje (klika točne radio buttone, popunjava input polja, itd.). BEZ markdowna, BEZ \`\`\` fences, BEZ objašnjenja, BEZ komentara — samo čisti JS.`;
 
