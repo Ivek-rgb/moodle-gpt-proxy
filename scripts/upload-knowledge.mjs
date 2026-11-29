@@ -1,11 +1,11 @@
+import 'dotenv/config';
 import OpenAI from 'openai';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const apiKey = process.env.OPENAI_API_KEY;
 if (!apiKey) {
-  console.error('Postavi OPENAI_API_KEY env var. Npr.:');
-  console.error('  OPENAI_API_KEY=sk-... npm run upload -- ~/Downloads/skripta.pdf');
+  console.error('Postavi OPENAI_API_KEY u .env fajlu (vidi .example.env) ili kao env var.');
   process.exit(1);
 }
 

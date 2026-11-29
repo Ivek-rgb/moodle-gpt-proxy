@@ -3,7 +3,8 @@
   "scripts": {
     "upload": "node scripts/upload-knowledge.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
+    "dotenv": "^18.0.10",
     "openai": "^4.104.0"
   }
 }
