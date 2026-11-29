@@ -1,6 +1,7 @@
 javascript:(async function(){
   var a='https://moodle-gpt-proxy-1-r0u75cxci-altbiz.vercel.app/';
   var k='[your-OPEN-AI-code-here]';
+  var ef='medium'; // reasoning effort: low | medium | high
   var q=document.querySelectorAll('.que');
   console.log('[GPT] pitanja='+q.length);
   for(var i=0;i<q.length;i++){
@@ -18,12 +19,14 @@ javascript:(async function(){
       var r=await fetch(a,{
         method:'POST',
         headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},
-        body:JSON.stringify({question:p})
+        body:JSON.stringify({question:p,effort:ef})
       });
       if(!r.ok){console.error('[GPT] API err',r.status,await r.text());continue}
       var d=await r.json();
       var x=(d.code||'').trim();
       if(x){
+        console.log('[GPT] Q'+(i+1)+' CODE:\n'+x);
+        if(d.usage)console.log('[GPT] Q'+(i+1)+' usage:',d.usage);
         try{new Function(x)();console.log('[GPT] Q'+(i+1)+' OK')}
         catch(e){console.error('[GPT] Q'+(i+1)+' exec err',e);console.log('[GPT] CODE:',x)}
       }else{
