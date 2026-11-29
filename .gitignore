@@ -4,7 +4,7 @@ node_modules
 .idea
 .DS_Store
 bookmarklet.min.js
+bookmarklet.js
 
 # files that will be uploaded
 bin-docs
-

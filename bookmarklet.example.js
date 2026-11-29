@@ -1,6 +1,6 @@
 javascript:(async function(){
-  var a='https://moodle-gpt-proxy.vercel.app/api';
-  var k='REPLACE_WITH_YOUR_OPENAI_API_KEY';
+  var a='https://moodle-gpt-proxy-1-r0u75cxci-altbiz.vercel.app/';
+  var k='[your-OPEN-AI-code-here]';
   var q=document.querySelectorAll('.que');
   console.log('[GPT] pitanja='+q.length);
   for(var i=0;i<q.length;i++){
