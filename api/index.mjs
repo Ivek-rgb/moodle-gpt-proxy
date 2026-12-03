@@ -37,6 +37,48 @@ setRich('qX:Y_answer','<p>Prvi odlomak.</p><p>Drugi odlomak.</p>');
 - setContent zamjenjuje (briše) postojeći sadržaj, pa ne treba prvo čistiti.
 - Apostrofe i navodnike unutar teksta escapeaj ili koristi drugu vrstu navodnika za JS string.`;
 
+// [cortex:"..."] — user guidance typed into the page. Quotes may arrive straight,
+// curly, or HTML-encoded (attribute values / editor HTML).
+const CORTEX_RE =
+  /\[cortex:\s*(?:["“”]|&quot;|&[lr]dquo;)([\s\S]*?)(?:["“”]|&quot;|&[lr]dquo;)\s*\]/gi;
+
+const htmlToText = (s) =>
+  s
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&[lr]dquo;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+// Collects guidance from the request body and from markers in the question
+// HTML, and strips the markers so the model never sees them as page content.
+// Empty markers ([cortex:""]) are ignored.
+const extractGuidance = (question, extra) => {
+  const guidance = [];
+  const add = (s) => {
+    const g = String(s).replace(/\s+/g, ' ').trim();
+    if (g && !guidance.includes(g)) guidance.push(g);
+  };
+  [].concat(extra ?? []).forEach((g) => typeof g === 'string' && add(g));
+  if (typeof question !== 'string') return { question, guidance };
+  const cleaned = question.replace(CORTEX_RE, (_, g) => {
+    add(htmlToText(g));
+    return '';
+  });
+  return { question: cleaned, guidance };
+};
+
+const buildInstructions = (guidance) =>
+  guidance.length
+    ? `${SYSTEM}
+
+UPUTE KORISNIKA
+Korisnik je za ovo pitanje zadao upute kako želi da odgovoriš. Poštuj ih pri odabiru i sadržaju odgovora (stil, duljina, jezik, pristup, konkretan odgovor...) — imaju prednost pred tvojom procjenom. Format izlaza se NE mijenja: i dalje vraćaš ISKLJUČIVO izvršivi JavaScript prema pravilima gore.
+${guidance.map((g) => `- ${g}`).join('\n')}`
+    : SYSTEM;
+
 const setCors = (res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -76,12 +118,14 @@ export default async (req, res) => {
     if (!auth) return send(res, 401, { error: 'Missing Authorization header' });
 
     const body = await readJson(req);
-    const { question, model = 'gpt-5.4' } = body;
-    if (!question) return send(res, 400, { error: 'Missing question' });
+    const { model = 'gpt-5.4' } = body;
+    if (!body.question) return send(res, 400, { error: 'Missing question' });
+
+    const { question, guidance } = extractGuidance(body.question, body.guidance);
 
     const payload = {
       model,
-      instructions: SYSTEM,
+      instructions: buildInstructions(guidance),
       input: question,
       tools: [
         {
@@ -121,7 +165,7 @@ export default async (req, res) => {
       .replace(/\n?```$/i, '')
       .trim();
 
-    return send(res, 200, { code, usage: data.usage });
+    return send(res, 200, { code, usage: data.usage, guidance });
   } catch (e) {
     return send(res, 500, { error: e.message });
   }
